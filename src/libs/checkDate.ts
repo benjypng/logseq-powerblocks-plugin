@@ -11,14 +11,15 @@ export const checkDate = async (content: string): Promise<string> => {
 
     const dateToParse = matched[1].replace('DATE:', '').trim()
 
-    const page = await logseq.Editor.getPage(
-      (await logseq.Editor.getCurrentBlock())!.parent.id,
-    )
-    if (!page) return content
+    var referenceDate = new Date();
 
-    const referenceDate = !page['journal?']
-      ? new Date()
-      : new Date(getDateFromJournalDay(page.journalDay!))
+    const page = await logseq.Editor.getPage(
+      (await logseq.Editor.getCurrentBlock())!.page.id,
+    )
+
+    if (page && page['journal?']) {
+      referenceDate = new Date(getDateFromJournalDay(page.journalDay!))
+    }
 
     const date = chrono.parseDate(dateToParse, referenceDate)
     if (!date) return ''

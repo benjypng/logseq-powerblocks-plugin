@@ -33,35 +33,6 @@ export default async function processPowerBlock(
     }
   }
 
-  // Handle templates with params
-  content = handleAndOr(content)
-
-  content = handleIfDayOfWeek(content)
-
-  content = handleIfMonthOfYear(content)
-
-  content = handleIfDate(content)
-
-  content = handleIfYear(content)
-
-  content = handleIfWeekOfMonth(content)
-
-  content = handleIfWeekOfYear(content)
-
-  content = handleIfDateOfMonth(content)
-
-  content = await checkDate(content)
-
-  content = checkWeeksSinceDate(content)
-
-  content = await handleRandomTag(content)
-
-  content = checkSum(content)
-
-  content = sidebarOpen(content)
-
-  content = await getProperty(content)
-
   // Handle templates without params
   const templateStrArr = [
     {
@@ -106,11 +77,49 @@ export default async function processPowerBlock(
     },
   ]
 
-  for (const t of templateStrArr) {
-    content = content.replaceAll(t.tKey, t.tValue as string)
-  }
+  while (content.includes('<%') && content.includes('%>')) {
+    // Forcefully copy the string
+    var previous = (' ' + content).slice(1);
 
-  content = handleInlinePowerblocks(content, uuid)
+    // Handle templates with params
+    content = handleAndOr(content)
+
+    content = handleIfDayOfWeek(content)
+
+    content = handleIfMonthOfYear(content)
+
+    content = handleIfDate(content)
+
+    content = handleIfYear(content)
+
+    content = handleIfWeekOfMonth(content)
+
+    content = handleIfWeekOfYear(content)
+
+    content = handleIfDateOfMonth(content)
+
+    content = await checkDate(content)
+
+    content = checkWeeksSinceDate(content)
+
+    content = await handleRandomTag(content)
+
+    content = checkSum(content)
+
+    content = sidebarOpen(content)
+
+    content = await getProperty(content)
+
+    for (const t of templateStrArr) {
+        content = content.replaceAll(t.tKey, t.tValue as string)
+    }
+
+    content = handleInlinePowerblocks(content, uuid)
+
+    if (content === previous) {
+        break;
+    }
+  }
 
   return content
 }
